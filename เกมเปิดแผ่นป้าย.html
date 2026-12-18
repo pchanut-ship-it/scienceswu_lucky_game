@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>เกมเปิดแผ่นป้าย — คณะวิทยาศาสตร์ มศว</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;700;800;900&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #090e1a;
+      --bg-mid: #131d35;
+      --gold: #fbbf24;
+      --gold-light: #fde047;
+      --gold-dark: #d97706;
+      --crimson: #dc2626;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --card-w: min(calc((100vw - 120px) / 7), calc(((100dvh - 108px) / 3) * 8 / 9));
+      --font-display: 'Kanit', 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif;
+      --font-body: 'Prompt', 'Sarabun', 'Leelawadee UI', 'Tahoma', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-body);
+      color: var(--text-main);
+      background-color: var(--bg-deep);
+      overflow: hidden;
+    }
+
+    /* Luxury Game-Show Stage Background */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse 75% 55% at 50% 0%, rgba(251, 191, 36, 0.22), transparent 65%),
+        radial-gradient(ellipse 60% 50% at 50% 100%, rgba(56, 189, 248, 0.12), transparent 70%),
+        linear-gradient(165deg, #090e1a 0%, #111a30 50%, #0b1120 100%);
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 20% 25%, rgba(253, 224, 71, 0.06) 0, transparent 2px),
+        radial-gradient(circle at 80% 20%, rgba(253, 224, 71, 0.06) 0, transparent 2px),
+        radial-gradient(circle at 65% 75%, rgba(253, 224, 71, 0.05) 0, transparent 2px),
+        radial-gradient(circle at 30% 80%, rgba(56, 189, 248, 0.05) 0, transparent 2px);
+      background-size: 240px 240px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .stage.screen-shake {
+      animation: stageShake 0.55s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .stage.screen-flash-red::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(239, 68, 68, 0.05) 25%, rgba(220, 38, 38, 0.45) 100%);
+      pointer-events: none;
+      z-index: 190;
+      animation: flashFade 0.8s ease-out forwards;
+    }
+
+    .stage.screen-flash-gold::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(253, 224, 71, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 190;
+      animation: flashFade 0.75s ease-out forwards;
+    }
+
+    @keyframes stageShake {
+      10%, 90% { transform: translate3d(-3px, 1px, 0); }
+      20%, 80% { transform: translate3d(5px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 3px, 0); }
+      40%, 60% { transform: translate3d(7px, -2px, 0); }
+    }
+
+    @keyframes flashFade {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: relative;
+      z-index: 10;
+      height: 54px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px;
+      background: rgba(10, 16, 30, 0.82);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.28);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 50%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(251, 191, 36, 0.25));
+      white-space: nowrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .pill-faculty {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+    }
+
+    .pill-progress {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #e2e8f0;
+    }
+
+    .pill-progress strong {
+      color: var(--gold-light);
+      font-weight: 700;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f1f5f9;
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      border-color: #fde047;
+      color: #111827;
+      font-weight: 700;
+      box-shadow: 0 3px 14px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      box-shadow: 0 4px 18px rgba(251, 191, 36, 0.55);
+    }
+
+    .btn-danger {
+      border-color: rgba(248, 113, 113, 0.4);
+      color: #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(153, 27, 27, 0.55);
+      border-color: rgba(248, 113, 113, 0.8);
+    }
+
+    .btn-muted {
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+
+    /* Board Stage */
+    .board-wrap {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 20px 14px;
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.15vh, 14px);
+    }
+
+    .board-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1vw, 14px);
+    }
+
+    /* Card 3D Container */
+    .card {
+      position: relative;
+      width: var(--card-w);
+      aspect-ratio: 8 / 9;
+      perspective: 1100px;
+      cursor: pointer;
+      border-radius: 12px;
+      flex-shrink: 0;
+      outline: none;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    }
+
+    .card:hover:not(.is-roulette-locked),
+    .card:focus-visible {
+      transform: translateY(-5px) scale(1.035);
+      z-index: 12;
+    }
+
+    .card:hover .card-front {
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.55),
+        0 0 0 2.5px #fde047,
+        0 0 22px rgba(251, 191, 36, 0.65);
+    }
+
+    .card.roulette-active {
+      transform: translateY(-8px) scale(1.08) !important;
+      z-index: 25 !important;
+    }
+
+    .card.roulette-active .card-front {
+      box-shadow:
+        0 0 0 4px #ffffff,
+        0 0 0 7px #fde047,
+        0 0 36px rgba(253, 224, 71, 0.95) !important;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.34, 1.45, 0.64, 1);
+      border-radius: 12px;
+    }
+
+    .card.is-opened .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    /* Card Front */
+    .card-front {
+      background: #facc15;
+      border: 2px solid rgba(253, 224, 71, 0.85);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      transition: box-shadow 0.22s ease;
+    }
+
+    .card-front img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Diagonal Sheen Sweep on Hover */
+    .card-front::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 65%
+      );
+      transform: translateX(-130%);
+      transition: transform 0.55s ease;
+      pointer-events: none;
+    }
+
+    .card:hover .card-front::after {
+      transform: translateX(130%);
+    }
+
+    /* Number Badge - Top Right (safe empty yellow zone on all 19 portraits) */
+    .num-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      min-width: clamp(26px, 2.3vw, 36px);
+      height: clamp(26px, 2.3vw, 36px);
+      padding: 0 6px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #ef4444 0%, #b91c1c 100%);
+      border: 2.5px solid #fde047;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: clamp(0.85rem, 1.25vw, 1.2rem);
+      font-weight: 800;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      z-index: 3;
+    }
+
+    /* Card Back (Opened State) */
+    .card-back {
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(6px, 0.8vw, 10px);
+      text-align: center;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.25), 0 8px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-back.type-gain {
+      background: linear-gradient(155deg, #065f46 0%, #059669 52%, #047857 100%);
+      border-color: rgba(110, 231, 183, 0.65);
+    }
+    .card-back.type-mission {
+      background: linear-gradient(155deg, #075985 0%, #0284c7 55%, #0369a1 100%);
+      border-color: rgba(125, 211, 252, 0.65);
+    }
+    .card-back.type-power {
+      background: linear-gradient(155deg, #581c87 0%, #9333ea 55%, #6b21a8 100%);
+      border-color: rgba(216, 180, 254, 0.7);
+    }
+    .card-back.type-loss {
+      background: linear-gradient(155deg, #9a3412 0%, #ea580c 55%, #c2410c 100%);
+      border-color: rgba(253, 186, 116, 0.65);
+    }
+    .card-back.type-disaster {
+      background: linear-gradient(155deg, #7f1d1d 0%, #dc2626 55%, #991b1b 100%);
+      border-color: rgba(252, 165, 165, 0.75);
+    }
+
+    .card-back-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .opened-pill {
+      font-size: clamp(0.55rem, 0.68vw, 0.72rem);
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.32);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .card-back .num-badge {
+      position: static;
+      min-width: clamp(22px, 1.8vw, 28px);
+      height: clamp(22px, 1.8vw, 28px);
+      font-size: clamp(0.72rem, 0.95vw, 0.95rem);
+      border-width: 2px;
+    }
+
+    .card-back-icon {
+      font-size: clamp(1.3rem, 2.2vw, 2rem);
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+    }
+
+    .card-back-text {
+      font-size: clamp(0.62rem, 0.78vw, 0.84rem);
+      font-weight: 600;
+      line-height: 1.3;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Fullscreen Particle Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 250;
+    }
+
+    /* Spotlight Reveal Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 8, 18, 0.84);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-backdrop.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spotlight-rays {
+      position: absolute;
+      width: min(115vw, 1000px);
+      height: min(115vw, 1000px);
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(251, 191, 36, 0.14) 0deg 10deg,
+        transparent 10deg 24deg
+      );
+      mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 10%, transparent 66%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0, 0, 0, 0.9) 10%, transparent 66%);
+      animation: rotateRays 16s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes rotateRays {
+      to { transform: rotate(360deg); }
+    }
+
+    .spotlight-stage {
+      position: relative;
+      z-index: 2;
+      width: min(92vw, 680px);
+      perspective: 1400px;
+    }
+
+    /* Suspense Portrait Card */
+    .suspense-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .spotlight-stage.phase-suspense .suspense-box {
+      display: flex;
+    }
+
+    .suspense-card {
+      position: relative;
+      width: min(65vw, 290px);
+      aspect-ratio: 8 / 9;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #fde047;
+      box-shadow: 0 0 45px rgba(251, 191, 36, 0.8), 0 20px 50px rgba(0, 0, 0, 0.7);
+      animation: suspenseSpin 0.65s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    }
+
+    .suspense-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .suspense-card .num-badge {
+      top: 10px;
+      right: 10px;
+      min-width: 48px;
+      height: 48px;
+      font-size: 1.6rem;
+      border-width: 3px;
+    }
+
+    .suspense-label {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      letter-spacing: 0.03em;
+    }
+
+    @keyframes suspenseSpin {
+      0% { transform: scale(0.75) rotateY(0deg) rotateZ(-3deg); }
+      30% { transform: scale(1.06) rotateY(28deg) rotateZ(3deg); }
+      65% { transform: scale(1.1) rotateY(-24deg) rotateZ(-2deg); }
+      100% { transform: scale(1.04) rotateY(90deg) rotateZ(0deg); opacity: 0.4; }
+    }
+
+    /* Revealed Result Card */
+    .reveal-card {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: clamp(22px, 3.5vw, 36px) clamp(20px, 3.5vw, 40px);
+      border-radius: 26px;
+      border: 3px solid rgba(253, 224, 71, 0.85);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 50px rgba(251, 191, 36, 0.28);
+      animation: revealFlipIn 0.48s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    }
+
+    .spotlight-stage.phase-reveal .reveal-card {
+      display: flex;
+    }
+
+    .spotlight-stage.phase-reveal.is-instant .reveal-card {
+      animation: modalPopIn 0.28s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+    }
+
+    .reveal-card.type-gain {
+      background: radial-gradient(circle at top, #10b981 0%, #065f46 60%, #022c22 100%);
+      border-color: #6ee7b7;
+    }
+    .reveal-card.type-mission {
+      background: radial-gradient(circle at top, #0ea5e9 0%, #075985 60%, #082f49 100%);
+      border-color: #7dd3fc;
+    }
+    .reveal-card.type-power {
+      background: radial-gradient(circle at top, #a855f7 0%, #6b21a8 60%, #3b0764 100%);
+      border-color: #e9d5ff;
+    }
+    .reveal-card.type-loss {
+      background: radial-gradient(circle at top, #f97316 0%, #9a3412 60%, #431407 100%);
+      border-color: #fdba74;
+    }
+    .reveal-card.type-disaster {
+      background: radial-gradient(circle at top, #ef4444 0%, #991b1b 60%, #450a0a 100%);
+      border-color: #fca5a5;
+    }
+
+    .reveal-card.shake-box {
+      animation: revealFlipIn 0.42s cubic-bezier(0.22, 1.35, 0.36, 1) forwards, boxRattle 0.5s 0.15s ease-in-out;
+    }
+
+    @keyframes revealFlipIn {
+      0% { transform: rotateY(-90deg) scale(0.88); opacity: 0.4; }
+      100% { transform: rotateY(0deg) scale(1); opacity: 1; }
+    }
+
+    @keyframes modalPopIn {
+      0% { transform: scale(0.86); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes boxRattle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px) rotate(-1.5deg); }
+      40% { transform: translateX(10px) rotate(1.5deg); }
+      60% { transform: translateX(-7px) rotate(-1deg); }
+      80% { transform: translateX(7px) rotate(1deg); }
+    }
+
+    .reveal-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .reveal-id-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 16px 5px 6px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      font-family: var(--font-display);
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      font-weight: 700;
+      color: #fef08a;
+    }
+
+    .reveal-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2px solid #fde047;
+      background: #facc15;
+    }
+
+    .reveal-category-pill {
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-family: var(--font-display);
+      font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .reveal-icon {
+      font-size: clamp(3.4rem, 6vw, 4.8rem);
+      line-height: 1;
+      margin-bottom: 14px;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
+      animation: iconBounce 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes iconBounce {
+      0% { transform: scale(0.3) rotate(-14deg); }
+      60% { transform: scale(1.18) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .reveal-message {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 3.6vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.32;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      margin-bottom: 26px;
+      word-break: break-word;
+    }
+
+    .reveal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-modal-ok {
+      height: 46px;
+      padding: 0 28px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      border: 2px solid #ffffff;
+      color: #111827;
+      font-weight: 800;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-modal-ok:hover {
+      background: linear-gradient(135deg, #fef08a 0%, #fbbf24 100%);
+    }
+
+    .btn-modal-secondary {
+      height: 46px;
+      padding: 0 18px;
+      font-size: 0.92rem;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      color: #f8fafc;
+    }
+
+    .btn-modal-secondary:hover {
+      background: rgba(0, 0, 0, 0.55);
+      border-color: #fde047;
+    }
+
+    /* Confirm Reset Modal */
+    .confirm-box {
+      position: relative;
+      z-index: 2;
+      width: min(90vw, 420px);
+      background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      animation: modalPopIn 0.22s ease;
+    }
+
+    .confirm-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #fde047;
+      margin-bottom: 10px;
+    }
+
+    .confirm-desc {
+      font-size: 0.96rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+
+    .confirm-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 300;
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid #fbbf24;
+      color: #fef08a;
+      font-size: 0.92rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive fallback on narrower screens (< 1024px) */
+    @media (max-width: 1023px) {
+      html, body, .stage {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 14px;
+      }
+
+      .controls {
+        flex-wrap: wrap;
+      }
+
+      .board-wrap {
+        padding: 14px;
+        align-items: flex-start;
+      }
+
+      .board {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+        gap: 12px;
+        height: auto;
+      }
+
+      .board-row {
+        display: contents;
+      }
+
+      .card {
+        width: 100%;
+      }
+
+      .num-badge {
+        min-width: 30px;
+        height: 30px;
+        font-size: 1rem;
+      }
+
+      .card-back-text {
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .pill-faculty {
+        display: none;
+      }
+      .btn-label-hide-sm {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">🎯 เกมเปิดแผ่นป้าย</div>
+        <span class="pill pill-faculty">คณะวิทยาศาสตร์ มศว</span>
+        <span class="pill pill-progress" id="progress-pill">เปิดแล้ว <strong>0</strong> / 19</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn btn-primary" id="btn-roulette" type="button" title="สุ่มเลือกแผ่นป้ายที่ยังไม่เปิด">
+          <span>🎲</span><span>สุ่มเปิดป้าย</span>
+        </button>
+        <button class="btn" id="btn-shuffle" type="button" title="สลับตำแหน่งแผ่นป้าย หรือเรียงตามลำดับ 1–19">
+          <span>🔀</span><span id="shuffle-label">สุ่มตำแหน่ง</span>
+        </button>
+        <button class="btn" id="btn-mute" type="button" title="เปิด/ปิดเสียงเอฟเฟกต์ (M)">
+          <span id="mute-icon">🔊</span><span id="mute-label">เสียง: เปิด</span>
+        </button>
+        <button class="btn" id="btn-fullscreen" type="button" title="เต็มจอ (F)">
+          <span>⛶</span><span class="btn-label-hide-sm" id="fs-label">เต็มจอ</span>
+        </button>
+        <button class="btn btn-danger" id="btn-reset" type="button" title="เริ่มเกมใหม่ทั้งหมด">
+          <span>↺</span><span class="btn-label-hide-sm">เริ่มใหม่</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="board-wrap">
+      <div class="board" id="board" aria-label="กระดานเกมเปิดแผ่นป้าย 19 แผ่น"></div>
+    </main>
+  </div>
+
+  <!-- Particle Canvas -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- Spotlight Reveal Modal -->
+  <div class="modal-backdrop" id="reveal-modal" role="dialog" aria-modal="true" aria-labelledby="reveal-message">
+    <div class="spotlight-rays"></div>
+    <div class="spotlight-stage" id="spotlight-stage">
+      <div class="suspense-box">
+        <div class="suspense-card" id="suspense-card">
+          <img id="suspense-img" src="" alt="" />
+          <div class="num-badge" id="suspense-num"></div>
+        </div>
+        <div class="suspense-label">✨ กำลังเปิดแผ่นป้าย... ✨</div>
+      </div>
+
+      <div class="reveal-card" id="reveal-card">
+        <div class="reveal-header">
+          <div class="reveal-id-pill">
+            <img class="reveal-thumb" id="reveal-thumb" src="" alt="" />
+            <span id="reveal-id-label">แผ่นป้ายที่ 1</span>
+          </div>
+          <div class="reveal-category-pill" id="reveal-category-pill">💰 รับทรัพย์!</div>
+        </div>
+        <div class="reveal-icon" id="reveal-icon">💰</div>
+        <div class="reveal-message" id="reveal-message">ข้อความ</div>
+        <div class="reveal-actions">
+          <button class="btn btn-modal-ok" id="btn-modal-close" type="button">ตกลง (ปิดหน้าต่าง)</button>
+          <button class="btn btn-modal-secondary" id="btn-replay-sfx" type="button">🔊 ฟังเสียงอีกครั้ง</button>
+          <button class="btn btn-modal-secondary" id="btn-unflip" type="button">↩ ปิดป้ายนี้กลับ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="confirm-box">
+      <div class="confirm-title" id="confirm-title">↺ เริ่มเกมใหม่ทั้งหมด?</div>
+      <div class="confirm-desc">แผ่นป้ายทั้ง 19 ใบจะถูกปิดกลับและรีเซ็ตความคืบหน้าทั้งหมด</div>
+      <div class="confirm-actions">
+        <button class="btn" id="btn-confirm-cancel" type="button">ยกเลิก</button>
+        <button class="btn btn-primary" id="btn-confirm-ok" type="button">ยืนยันเริ่มใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const CARDS = [
+        { id: 1,  img: "1.png",  type: "gain",     icon: "💰", badgeLabel: "รับทรัพย์!",   text: "ทำงานดีมากเอาเงินไป +10,000" },
+        { id: 2,  img: "2.png",  type: "power",    icon: "👑", badgeLabel: "พลังพิเศษ!",   text: "ใช้อำนาจบังคับให้ใครสลับเงินกับใครก็ได้" },
+        { id: 3,  img: "3.png",  type: "loss",     icon: "💸", badgeLabel: "สายเปย์!",    text: "ป๋ามาก แจกเงินทุกกลุ่มๆละ 3,000" },
+        { id: 4,  img: "4.png",  type: "gain",     icon: "🤑", badgeLabel: "รับทรัพย์!",   text: "ทุกกลุ่มรุมให้เงินเรากลุ่มละ 3,000" },
+        { id: 5,  img: "5.png",  type: "disaster", icon: "💥", badgeLabel: "วิกฤต!",     text: "มีสมาชิกในกลุ่มแอบเอาเงินไปลงทุนแล้ว ล้มละลาย!" },
+        { id: 6,  img: "6.png",  type: "gain",     icon: "🎟️", badgeLabel: "ดวงเฮง!",     text: "ถูกหวยได้เงิน 2,000" },
+        { id: 7,  img: "7.png",  type: "disaster", icon: "🔄", badgeLabel: "พลิกล็อก!",    text: "สลับเงินกับกลุ่มที่มีเงินน้อยที่สุด" },
+        { id: 8,  img: "8.png",  type: "loss",     icon: "😱", badgeLabel: "เสียเงิน!",    text: "ทำเงินหาย -5,000" },
+        { id: 9,  img: "9.png",  type: "gain",     icon: "✨", badgeLabel: "เสน่ห์แรง!",   text: "ใช้วิชาบริหารเสน่ห์ขอเงินจากลุ่มที่รัก 5,000" },
+        { id: 10, img: "10.png", type: "gain",     icon: "🥺", badgeLabel: "อ้อนเก่ง!",    text: "ทำหน้าอ้อนหนักมาก เลยได้เงิน 3,000" },
+        { id: 11, img: "11.png", type: "gain",     icon: "🎤", badgeLabel: "เสียงดี!",     text: "ร้องเพลงเพราะถูกใจกลุ่มก่อนหน้า เค้าเลยให้เงิน 2,000" },
+        { id: 12, img: "12.png", type: "gain",     icon: "💃", badgeLabel: "แดนซ์กระจาย!", text: "เต้นน่ารัก ทุกกลุ่มเลยให้เงินกลุ่มละ 3,000 บาท" },
+        { id: 13, img: "13.png", type: "mission",  icon: "🎶", badgeLabel: "ภารกิจพิเศษ!", text: "ถ้าในกลุ่มมีคนร้องเพลงเพราะๆ ให้ฟัง รับไป 4,000" },
+        { id: 14, img: "14.png", type: "loss",     icon: "🏛️", badgeLabel: "สายบุญ!",     text: "บริจาคเงินให้คณะ 10,000" },
+        { id: 15, img: "15.png", type: "mission",  icon: "🤓", badgeLabel: "ภารกิจพิเศษ!", text: "ถ้ามีสมาชิกในกลุ่มใส่แว่นเกิน 3 คน รับไป 3,000" },
+        { id: 16, img: "16.png", type: "loss",     icon: "🎁", badgeLabel: "ใจดีเกิน!",    text: "กลุ่มนี้มีคนใจดีเยอะ แจกเงินกลุ่มไหนก็ได้ 10,000" },
+        { id: 17, img: "17.png", type: "gain",     icon: "🌟", badgeLabel: "ออร่าพุ่ง!",   text: "ส่งคนหน้าตาดีที่สุดในกลุ่มมารับเงินไป 5,000" },
+        { id: 18, img: "18.png", type: "loss",     icon: "😬", badgeLabel: "เช็กด่วน!",    text: "ถ้าสมาชิกในกลุ่มคนใดมีสิวขึ้นที่ใบหน้า หักเงิน 5,000" },
+        { id: 19, img: "19.png", type: "disaster", icon: "🚨", badgeLabel: "โดนหัก!",     text: "ไม่ปิดโครงการ โดนหักเงิน 10,000" }
+      ];
+
+      const CARD_MAP = new Map(CARDS.map((c) => [c.id, c]));
+      const STORAGE_KEY = "swu_science_flip_game_v1";
+
+      const state = {
+        openedIds: new Set(),
+        order: CARDS.map((c) => c.id),
+        isShuffled: false,
+        muted: false,
+        isAnimating: false,
+        activeCardId: null
+      };
+
+      // DOM References
+      const stageEl = document.getElementById("stage");
+      const boardEl = document.getElementById("board");
+      const progressPill = document.getElementById("progress-pill");
+      const btnRoulette = document.getElementById("btn-roulette");
+      const btnShuffle = document.getElementById("btn-shuffle");
+      const shuffleLabel = document.getElementById("shuffle-label");
+      const btnMute = document.getElementById("btn-mute");
+      const muteIcon = document.getElementById("mute-icon");
+      const muteLabel = document.getElementById("mute-label");
+      const btnFullscreen = document.getElementById("btn-fullscreen");
+      const fsLabel = document.getElementById("fs-label");
+      const btnReset = document.getElementById("btn-reset");
+
+      const revealModal = document.getElementById("reveal-modal");
+      const spotlightStage = document.getElementById("spotlight-stage");
+      const suspenseImg = document.getElementById("suspense-img");
+      const suspenseNum = document.getElementById("suspense-num");
+      const revealCardEl = document.getElementById("reveal-card");
+      const revealThumb = document.getElementById("reveal-thumb");
+      const revealIdLabel = document.getElementById("reveal-id-label");
+      const revealCategoryPill = document.getElementById("reveal-category-pill");
+      const revealIcon = document.getElementById("reveal-icon");
+      const revealMessage = document.getElementById("reveal-message");
+      const btnModalClose = document.getElementById("btn-modal-close");
+      const btnReplaySfx = document.getElementById("btn-replay-sfx");
+      const btnUnflip = document.getElementById("btn-unflip");
+
+      const confirmModal = document.getElementById("confirm-modal");
+      const btnConfirmCancel = document.getElementById("btn-confirm-cancel");
+      const btnConfirmOk = document.getElementById("btn-confirm-ok");
+      const toastEl = document.getElementById("toast");
+
+      // ========================
+      // Persistence
+      // ========================
+      function saveState() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              openedIds: Array.from(state.openedIds),
+              order: state.order,
+              isShuffled: state.isShuffled,
+              muted: state.muted
+            })
+          );
+        } catch (err) {
+          // Ignore storage unavailability
+        }
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.openedIds)) {
+            parsed.openedIds.forEach((id) => {
+              if (CARD_MAP.has(id)) state.openedIds.add(id);
+            });
+          }
+          if (Array.isArray(parsed.order) && parsed.order.length === CARDS.length) {
+            const valid = parsed.order.every((id) => CARD_MAP.has(id));
+            if (valid) state.order = parsed.order;
+          }
+          if (typeof parsed.isShuffled === "boolean") state.isShuffled = parsed.isShuffled;
+          if (typeof parsed.muted === "boolean") state.muted = parsed.muted;
+        } catch (err) {
+          // Ignore parse/storage errors
+        }
+      }
+
+      // ========================
+      // Web Audio API Sound Engine (100% Offline)
+      // ========================
+      const SoundFX = (() => {
+        let ctx = null;
+        let lastHoverTime = 0;
+
+        function ensureCtx() {
+          if (state.muted) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!ctx) ctx = new AudioCtx();
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function tone(ac, freq, startOffset, duration, type = "sine", gainPeak = 0.18, endFreq = null) {
+          const now = ac.currentTime + startOffset;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak, now + Math.min(0.025, duration * 0.25));
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        }
+
+        function noiseBurst(ac, startOffset, duration, filterFreq, gainPeak = 0.1) {
+          const bufferSize = Math.max(1, Math.floor(ac.sampleRate * duration));
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(filterFreq, ac.currentTime + startOffset);
+          const gain = ac.createGain();
+          const now = ac.currentTime + startOffset;
+          gain.gain.setValueAtTime(gainPeak, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start(now);
+          src.stop(now + duration + 0.02);
+        }
+
+        return {
+          playHover() {
+            const nowMs = performance.now();
+            if (nowMs - lastHoverTime < 75) return;
+            lastHoverTime = nowMs;
+            const ac = ensureCtx();
+            if (!ac) return;
+            tone(ac, 620, 0, 0.045, "triangle", 0.05, 860);
+          },
+          playClick() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            tone(ac, 520, 0, 0.07, "sine", 0.12, 780);
+          },
+          playTick() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            tone(ac, 960, 0, 0.04, "triangle", 0.14, 420);
+          },
+          playShuffle() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            for (let i = 0; i < 6; i++) {
+              noiseBurst(ac, i * 0.045, 0.035, 1600 + i * 250, 0.11);
+              tone(ac, 380 + i * 75, i * 0.045, 0.05, "triangle", 0.06);
+            }
+          },
+          playSuspense() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            const hits = [0, 0.13, 0.24, 0.34, 0.42, 0.49, 0.55];
+            hits.forEach((t, idx) => {
+              tone(ac, 150 + idx * 14, t, 0.08, "triangle", 0.16, 95);
+              noiseBurst(ac, t, 0.06, 900 + idx * 180, 0.08);
+            });
+            tone(ac, 240, 0.08, 0.54, "sawtooth", 0.06, 780);
+          },
+          playGain() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            // Celebratory brass/bell fanfare + coin shimmer
+            const fanfare = [
+              { f: 523.25, t: 0.00, d: 0.14 },
+              { f: 659.25, t: 0.10, d: 0.14 },
+              { f: 783.99, t: 0.20, d: 0.14 },
+              { f: 1046.5, t: 0.32, d: 0.55 }
+            ];
+            fanfare.forEach((n) => {
+              tone(ac, n.f, n.t, n.d, "triangle", 0.2);
+              tone(ac, n.f * 1.5, n.t, n.d * 0.85, "sine", 0.08);
+            });
+            // Coin sparkle chimes
+            [1318.5, 1567.98, 2093.0].forEach((f, idx) => {
+              tone(ac, f, 0.46 + idx * 0.06, 0.26, "sine", 0.1);
+            });
+          },
+          playMission() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            const notes = [587.33, 739.99, 880.0, 1174.66, 1479.98];
+            notes.forEach((f, i) => {
+              tone(ac, f, i * 0.075, 0.28, "sine", 0.17);
+              tone(ac, f * 2, i * 0.075, 0.16, "triangle", 0.05);
+            });
+          },
+          playPower() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            tone(ac, 260, 0, 0.38, "sawtooth", 0.11, 880);
+            tone(ac, 390, 0.05, 0.35, "triangle", 0.13, 1175);
+            [523.25, 659.25, 783.99, 1046.5].forEach((f) => {
+              tone(ac, f, 0.28, 0.52, "triangle", 0.11);
+            });
+          },
+          playLoss() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            // Comedic descending wah-wah
+            tone(ac, 392.0, 0.00, 0.22, "sawtooth", 0.13, 355);
+            tone(ac, 349.23, 0.22, 0.22, "sawtooth", 0.13, 315);
+            tone(ac, 311.13, 0.44, 0.42, "sawtooth", 0.14, 235);
+            tone(ac, 146.83, 0.44, 0.45, "triangle", 0.16, 110);
+          },
+          playDisaster() {
+            const ac = ensureCtx();
+            if (!ac) return;
+            // Dramatic DUN-DUN-DUUUN + sad trombone
+            tone(ac, 130.81, 0.00, 0.16, "sawtooth", 0.2);
+            tone(ac, 123.47, 0.18, 0.16, "sawtooth", 0.2);
+            tone(ac, 116.54, 0.36, 0.45, "sawtooth", 0.22, 92);
+            noiseBurst(ac, 0.36, 0.25, 320, 0.18);
+            const sad = [
+              { f: 233.08, t: 0.72, d: 0.22, end: 224 },
+              { f: 220.00, t: 0.96, d: 0.22, end: 210 },
+              { f: 207.65, t: 1.20, d: 0.22, end: 198 },
+              { f: 196.00, t: 1.44, d: 0.55, end: 174 }
+            ];
+            sad.forEach((n) => tone(ac, n.f, n.t, n.d, "sawtooth", 0.13, n.end));
+          }
+        };
+      })();
+
+      function playRevealSfx(type) {
+        if (type === "gain") SoundFX.playGain();
+        else if (type === "mission") SoundFX.playMission();
+        else if (type === "power") SoundFX.playPower();
+        else if (type === "loss") SoundFX.playLoss();
+        else if (type === "disaster") SoundFX.playDisaster();
+      }
+
+      // ========================
+      // Canvas Particle Engine
+      // ========================
+      const Particles = (() => {
+        const canvas = document.getElementById("fx-canvas");
+        const ctx = canvas.getContext("2d");
+        let list = [];
+        let rafId = null;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener("resize", resize);
+        resize();
+
+        function spawnConfetti() {
+          const colors = ["#fde047", "#fbbf24", "#34d399", "#38bdf8", "#f472b6", "#ffffff"];
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          for (let i = 0; i < 130; i++) {
+            const fromLeft = i % 2 === 0;
+            const angle = fromLeft ? -Math.PI * 0.28 + (Math.random() - 0.5) * 0.55 : -Math.PI * 0.72 + (Math.random() - 0.5) * 0.55;
+            const speed = 9 + Math.random() * 11;
+            list.push({
+              kind: "rect",
+              x: fromLeft ? 0 : w,
+              y: h * (0.45 + Math.random() * 0.3),
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 2,
+              g: 0.28,
+              drag: 0.985,
+              size: 7 + Math.random() * 7,
+              rot: Math.random() * Math.PI * 2,
+              vrot: (Math.random() - 0.5) * 0.25,
+              color: colors[i % colors.length],
+              alpha: 1,
+              decay: 0.0085 + Math.random() * 0.005
+            });
+          }
+        }
+
+        function spawnStars(palette) {
+          const cx = window.innerWidth / 2;
+          const cy = window.innerHeight / 2;
+          for (let i = 0; i < 70; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 3 + Math.random() * 9;
+            list.push({
+              kind: "star",
+              x: cx,
+              y: cy,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              g: 0.08,
+              drag: 0.97,
+              size: 5 + Math.random() * 6,
+              rot: Math.random() * Math.PI,
+              vrot: (Math.random() - 0.5) * 0.16,
+              color: palette[i % palette.length],
+              alpha: 1,
+              decay: 0.012 + Math.random() * 0.006
+            });
+          }
+        }
+
+        function spawnEmojis(emojis, count) {
+          const w = window.innerWidth;
+          for (let i = 0; i < count; i++) {
+            list.push({
+              kind: "emoji",
+              text: emojis[i % emojis.length],
+              x: Math.random() * w,
+              y: -30 - Math.random() * 140,
+              vx: (Math.random() - 0.5) * 3.5,
+              vy: 3.5 + Math.random() * 5.5,
+              g: 0.14,
+              drag: 0.995,
+              size: 22 + Math.random() * 16,
+              rot: (Math.random() - 0.5) * 0.5,
+              vrot: (Math.random() - 0.5) * 0.08,
+              alpha: 1,
+              decay: 0.007 + Math.random() * 0.004
+            });
+          }
+        }
+
+        function loop() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          for (let i = list.length - 1; i >= 0; i--) {
+            const p = list[i];
+            p.vx *= p.drag;
+            p.vy = p.vy * p.drag + p.g;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            p.alpha -= p.decay;
+
+            if (p.alpha <= 0 || p.y > window.innerHeight + 60) {
+              list.splice(i, 1);
+              continue;
+            }
+
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+
+            if (p.kind === "rect") {
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+            } else if (p.kind === "star") {
+              ctx.fillStyle = p.color;
+              ctx.beginPath();
+              for (let s = 0; s < 5; s++) {
+                const a1 = (s * Math.PI * 2) / 5 - Math.PI / 2;
+                const a2 = a1 + Math.PI / 5;
+                ctx.lineTo(Math.cos(a1) * p.size, Math.sin(a1) * p.size);
+                ctx.lineTo(Math.cos(a2) * p.size * 0.45, Math.sin(a2) * p.size * 0.45);
+              }
+              ctx.closePath();
+              ctx.fill();
+            } else if (p.kind === "emoji") {
+              ctx.font = `${p.size}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(p.text, 0, 0);
+            }
+            ctx.restore();
+          }
+
+          if (list.length > 0) {
+            rafId = requestAnimationFrame(loop);
+          } else {
+            rafId = null;
+          }
+        }
+
+        function trigger(type) {
+          if (type === "gain") {
+            spawnConfetti();
+            spawnStars(["#fde047", "#34d399", "#ffffff"]);
+          } else if (type === "mission") {
+            spawnStars(["#38bdf8", "#fde047", "#bae6fd", "#ffffff"]);
+          } else if (type === "power") {
+            spawnStars(["#d8b4fe", "#f472b6", "#fde047", "#a855f7"]);
+          } else if (type === "loss") {
+            spawnEmojis(["💸", "😱", "💦"], 28);
+          } else if (type === "disaster") {
+            spawnEmojis(["💥", "🚨", "😭", "🔥"], 38);
+          }
+          if (!rafId) rafId = requestAnimationFrame(loop);
+        }
+
+        return { trigger };
+      })();
+
+      // ========================
+      // UI Helpers
+      // ========================
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      function triggerStageEffects(type) {
+        stageEl.classList.remove("screen-shake", "screen-flash-red", "screen-flash-gold");
+        void stageEl.offsetWidth; // Force reflow to restart animation
+        if (type === "disaster") {
+          stageEl.classList.add("screen-shake", "screen-flash-red");
+        } else if (type === "loss") {
+          stageEl.classList.add("screen-flash-red");
+        } else if (type === "gain" || type === "power") {
+          stageEl.classList.add("screen-flash-gold");
+        }
+      }
+
+      function updateToolbarUI() {
+        const openedCount = state.openedIds.size;
+        progressPill.innerHTML = `เปิดแล้ว <strong>${openedCount}</strong> / ${CARDS.length}`;
+        shuffleLabel.textContent = state.isShuffled ? "เรียง 1–19" : "สุ่มตำแหน่ง";
+        btnRoulette.disabled = openedCount >= CARDS.length || state.isAnimating;
+
+        if (state.muted) {
+          muteIcon.textContent = "🔇";
+          muteLabel.textContent = "เสียง: ปิด";
+          btnMute.classList.add("btn-muted");
+        } else {
+          muteIcon.textContent = "🔊";
+          muteLabel.textContent = "เสียง: เปิด";
+          btnMute.classList.remove("btn-muted");
+        }
+      }
+
+      function createCardElement(card) {
+        const isOpened = state.openedIds.has(card.id);
+        const el = document.createElement("div");
+        el.className = "card" + (isOpened ? " is-opened" : "");
+        el.dataset.id = String(card.id);
+        el.setAttribute("role", "button");
+        el.setAttribute("tabindex", "0");
+        el.setAttribute("aria-label", `แผ่นป้ายที่ ${card.id}`);
+
+        el.innerHTML = `
+          <div class="card-inner">
+            <div class="card-face card-front">
+              <img src="${card.img}" alt="แผ่นป้ายที่ ${card.id}" loading="eager" />
+              <div class="num-badge">${card.id}</div>
+            </div>
+            <div class="card-face card-back type-${card.type}">
+              <div class="card-back-top">
+                <span class="opened-pill">เปิดแล้ว</span>
+                <div class="num-badge">${card.id}</div>
+              </div>
+              <div class="card-back-icon">${card.icon}</div>
+              <div class="card-back-text">${card.text}</div>
+            </div>
+          </div>
+        `;
+
+        el.addEventListener("mouseenter", () => {
+          if (!state.isAnimating && !state.openedIds.has(card.id)) {
+            SoundFX.playHover();
+          }
+        });
+
+        el.addEventListener("click", () => handleCardClick(card.id));
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleCardClick(card.id);
+          }
+        });
+
+        return el;
+      }
+
+      function renderBoard() {
+        boardEl.innerHTML = "";
+        // 3 balanced rows on desktop: 7 + 6 + 6 = 19
+        const rowSizes = [7, 6, 6];
+        let cursor = 0;
+
+        rowSizes.forEach((size) => {
+          const rowEl = document.createElement("div");
+          rowEl.className = "board-row";
+          const slice = state.order.slice(cursor, cursor + size);
+          cursor += size;
+          slice.forEach((id) => {
+            const card = CARD_MAP.get(id);
+            if (card) rowEl.appendChild(createCardElement(card));
+          });
+          boardEl.appendChild(rowEl);
+        });
+
+        updateToolbarUI();
+      }
+
+      function syncCardDOM(id) {
+        const el = boardEl.querySelector(`.card[data-id="${id}"]`);
+        if (!el) return;
+        el.classList.toggle("is-opened", state.openedIds.has(id));
+      }
+
+      // ========================
+      // Card Reveal Flow
+      // ========================
+      let suspenseTimer = null;
+
+      function populateRevealContent(card) {
+        revealCardEl.className = `reveal-card type-${card.type}`;
+        if (card.type === "loss" || card.type === "disaster") {
+          revealCardEl.classList.add("shake-box");
+        }
+        revealThumb.src = card.img;
+        revealThumb.alt = `แผ่นป้ายที่ ${card.id}`;
+        revealIdLabel.textContent = `แผ่นป้ายที่ ${card.id}`;
+        revealCategoryPill.textContent = `${card.icon} ${card.badgeLabel}`;
+        revealIcon.textContent = card.icon;
+        revealMessage.textContent = card.text;
+      }
+
+      function handleCardClick(id) {
+        if (state.isAnimating) return;
+        const card = CARD_MAP.get(id);
+        if (!card) return;
+
+        state.activeCardId = id;
+        const alreadyOpened = state.openedIds.has(id);
+
+        if (alreadyOpened) {
+          // Re-inspect instantly without suspense delay
+          SoundFX.playClick();
+          spotlightStage.className = "spotlight-stage phase-reveal is-instant";
+          populateRevealContent(card);
+          revealModal.classList.add("is-visible");
+          btnModalClose.focus();
+          return;
+        }
+
+        // New card reveal with dramatic suspense
+        state.isAnimating = true;
+        updateToolbarUI();
+
+        suspenseImg.src = card.img;
+        suspenseImg.alt = `แผ่นป้ายที่ ${card.id}`;
+        suspenseNum.textContent = String(card.id);
+        spotlightStage.className = "spotlight-stage phase-suspense";
+        revealModal.classList.add("is-visible");
+
+        SoundFX.playSuspense();
+
+        clearTimeout(suspenseTimer);
+        suspenseTimer = setTimeout(() => {
+          state.openedIds.add(id);
+          saveState();
+          syncCardDOM(id);
+
+          spotlightStage.className = "spotlight-stage phase-reveal";
+          populateRevealContent(card);
+
+          playRevealSfx(card.type);
+          Particles.trigger(card.type);
+          triggerStageEffects(card.type);
+
+          state.isAnimating = false;
+          updateToolbarUI();
+          btnModalClose.focus();
+        }, 650);
+      }
+
+      function closeRevealModal() {
+        if (state.isAnimating) return;
+        clearTimeout(suspenseTimer);
+        revealModal.classList.remove("is-visible");
+        state.activeCardId = null;
+      }
+
+      // ========================
+      // Roulette Random Picker
+      // ========================
+      function startRoulette() {
+        if (state.isAnimating) return;
+        const remaining = state.order.filter((id) => !state.openedIds.has(id));
+        if (remaining.length === 0) {
+          showToast("เปิดครบทั้ง 19 แผ่นป้ายแล้ว!");
+          return;
+        }
+
+        if (remaining.length === 1) {
+          handleCardClick(remaining[0]);
+          return;
+        }
+
+        state.isAnimating = true;
+        updateToolbarUI();
+        boardEl.querySelectorAll(".card").forEach((c) => c.classList.add("is-roulette-locked"));
+
+        const targetId = remaining[Math.floor(Math.random() * remaining.length)];
+        const totalSteps = Math.min(22, Math.max(14, remaining.length * 2));
+        let step = 0;
+        let lastPicked = null;
+
+        function clearHighlights() {
+          boardEl.querySelectorAll(".card.roulette-active").forEach((c) => c.classList.remove("roulette-active"));
+        }
+
+        function tick() {
+          clearHighlights();
+          let pick;
+          if (step === totalSteps) {
+            pick = targetId;
+          } else {
+            const pool = remaining.filter((id) => id !== lastPicked);
+            pick = pool[Math.floor(Math.random() * pool.length)];
+          }
+          lastPicked = pick;
+
+          const cardEl = boardEl.querySelector(`.card[data-id="${pick}"]`);
+          if (cardEl) cardEl.classList.add("roulette-active");
+          SoundFX.playTick();
+
+          if (step < totalSteps) {
+            step++;
+            const progress = step / totalSteps;
+            const delay = 55 + Math.pow(progress, 2.2) * 210;
+            setTimeout(tick, delay);
+          } else {
+            setTimeout(() => {
+              clearHighlights();
+              boardEl.querySelectorAll(".card").forEach((c) => c.classList.remove("is-roulette-locked"));
+              state.isAnimating = false;
+              handleCardClick(targetId);
+            }, 340);
+          }
+        }
+
+        tick();
+      }
+
+      // ========================
+      // Shuffle / Sort & Reset
+      // ========================
+      function toggleShuffle() {
+        if (state.isAnimating) return;
+        SoundFX.playShuffle();
+        if (state.isShuffled) {
+          state.order = CARDS.map((c) => c.id);
+          state.isShuffled = false;
+          showToast("เรียงลำดับแผ่นป้าย 1–19 แล้ว");
+        } else {
+          const arr = CARDS.map((c) => c.id);
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          state.order = arr;
+          state.isShuffled = true;
+          showToast("สลับตำแหน่งแผ่นป้ายเรียบร้อย!");
+        }
+        saveState();
+        renderBoard();
+      }
+
+      function toggleMute() {
+        state.muted = !state.muted;
+        saveState();
+        updateToolbarUI();
+        if (!state.muted) SoundFX.playClick();
+      }
+
+      function toggleFullscreen() {
+        SoundFX.playClick();
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {
+            showToast("เบราว์เซอร์ไม่อนุญาตโหมดเต็มจอ");
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      document.addEventListener("fullscreenchange", () => {
+        fsLabel.textContent = document.fullscreenElement ? "ออกเต็มจอ" : "เต็มจอ";
+      });
+
+      function openConfirmReset() {
+        if (state.isAnimating) return;
+        SoundFX.playClick();
+        confirmModal.classList.add("is-visible");
+        btnConfirmCancel.focus();
+      }
+
+      function closeConfirmReset() {
+        confirmModal.classList.remove("is-visible");
+      }
+
+      function confirmResetGame() {
+        SoundFX.playShuffle();
+        state.openedIds.clear();
+        state.order = CARDS.map((c) => c.id);
+        state.isShuffled = false;
+        state.activeCardId = null;
+        saveState();
+        closeConfirmReset();
+        renderBoard();
+        showToast("เริ่มเกมใหม่เรียบร้อยแล้ว");
+      }
+
+      // ========================
+      // Event Bindings
+      // ========================
+      btnRoulette.addEventListener("click", startRoulette);
+      btnShuffle.addEventListener("click", toggleShuffle);
+      btnMute.addEventListener("click", toggleMute);
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+      btnReset.addEventListener("click", openConfirmReset);
+
+      btnModalClose.addEventListener("click", () => {
+        SoundFX.playClick();
+        closeRevealModal();
+      });
+
+      btnReplaySfx.addEventListener("click", () => {
+        if (state.activeCardId === null) return;
+        const card = CARD_MAP.get(state.activeCardId);
+        if (card) {
+          playRevealSfx(card.type);
+          Particles.trigger(card.type);
+        }
+      });
+
+      btnUnflip.addEventListener("click", () => {
+        if (state.activeCardId === null || state.isAnimating) return;
+        const id = state.activeCardId;
+        state.openedIds.delete(id);
+        saveState();
+        syncCardDOM(id);
+        updateToolbarUI();
+        SoundFX.playClick();
+        closeRevealModal();
+        showToast(`ปิดแผ่นป้ายที่ ${id} กลับแล้ว`);
+      });
+
+      revealModal.addEventListener("click", (e) => {
+        if (e.target === revealModal) closeRevealModal();
+      });
+
+      btnConfirmCancel.addEventListener("click", () => {
+        SoundFX.playClick();
+        closeConfirmReset();
+      });
+      btnConfirmOk.addEventListener("click", confirmResetGame);
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) closeConfirmReset();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (confirmModal.classList.contains("is-visible")) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeConfirmReset();
+          }
+          return;
+        }
+        if (revealModal.classList.contains("is-visible")) {
+          if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            closeRevealModal();
+          }
+          return;
+        }
+        if (e.key === "f" || e.key === "F") {
+          toggleFullscreen();
+        } else if (e.key === "m" || e.key === "M") {
+          toggleMute();
+        }
+      });
+
+      // Initialize
+      loadState();
+      renderBoard();
+    })();
+  </script>
+</body>
+</html>
